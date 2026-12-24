@@ -11,6 +11,8 @@
 ![CLIP](https://img.shields.io/badge/CLIP-ViT--B%2F32-8f63ff)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
+**[Try it live · جرّبها الآن](https://whispervoidxai.github.io/laqeeha/)**
+
 [English](#how-it-works) · [العربية](#بالعربي)
 
 <img src="docs/screenshots/search.jpg" width="900" alt="Searching for a camel in the desert: the matching photo, its percentage, and the map of all photos">
@@ -27,7 +29,7 @@ Everything runs inside your browser, with no server and no API key. **The photos
 
 **لاقيها** بتلاقي الصورة من وصفها، مش من اسمها. كل إشي بيشتغل جوا المتصفح، والصور ما بتطلع من جهازك.
 
-1. افتح الصفحة واضغط **اختار فولدر الصور**، أو جرّب على الصور الجاهزة.
+1. افتح [الصفحة](https://whispervoidxai.github.io/laqeeha/) واضغط **اختار فولدر الصور**، أو جرّب على الصور الجاهزة.
 2. أول مرة بينزّل موديل الذكاء الاصطناعي (156MB) وبيضل محفوظ بالمتصفح.
 3. اوصف الصورة بالإنجليزي واضغط Enter.
 
