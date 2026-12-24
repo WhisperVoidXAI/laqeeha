@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; base-uri 'none'; form-action 'none'">
+<meta name="description" content="اوصف الصورة بكلماتك، والذكاء الاصطناعي بيلاقيها من اللي جواها. كل إشي بيشتغل على جهازك.">
+<meta name="theme-color" content="#0d0720">
+<title>لاقيها</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="start">
+<main>
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <section id="start">
+    <h1>لاقيها</h1>
+    <p>اوصف الصورة بكلماتك، والذكاء الاصطناعي بيلاقيها من اللي جواها، مش من اسمها.</p>
+    <div class="actions">
+      <button id="pick" class="main">اختار فولدر الصور</button>
+      <button id="demo">جرّب على صور جاهزة</button>
+    </div>
+    <p class="note">الصور ما بتطلع من جهازك. أول مرة بينزّل موديل الذكاء الاصطناعي (156MB) وبيضل محفوظ بالمتصفح.</p>
+    <p id="nojs">إذا الأزرار ما بتشتغل، افتح الصفحة من رابطها أو من start.bat، مش من الملف مباشرة.</p>
+    <input id="folder" type="file" webkitdirectory multiple hidden>
+    <input id="files" type="file" accept="image/*" multiple hidden>
+  </section>
+
+  <section id="loading" aria-live="polite">
+    <div class="bar"><i id="fill"></i></div>
+    <p id="status"></p>
+  </section>
+
+  <form id="search" autocomplete="off">
+    <input id="query" dir="ltr" lang="en" type="text" maxlength="200" spellcheck="false" autocapitalize="off" placeholder="a camel in the desert" aria-label="وصف الصورة بالإنجليزي">
+    <button aria-label="ابحث"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+  </form>
+  <canvas id="vector" aria-hidden="true"></canvas>
+  <p id="hint" aria-live="polite"></p>
+
+  <div id="map"></div>
+
+  <section id="result" aria-live="polite">
+    <div class="photo"><canvas id="photo" role="img"></canvas></div>
+    <div class="score"><b id="percent" dir="ltr"></b><span>تطابق</span></div>
+    <div class="about"><span id="file" dir="ltr"></span><button id="view" type="button"></button></div>
+    <div id="others"></div>
+  </section>
+
+  <button id="again" type="button">صور ثانية</button>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

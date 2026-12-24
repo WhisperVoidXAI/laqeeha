@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.wasm binary
+*.woff2 binary
+*.jpg binary
+vendor/* -text linguist-vendored

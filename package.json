@@ -1,0 +1,12 @@
+{
+  "name": "laqeeha",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Find a photo by describing it. CLIP runs in the browser and photos never leave the device.",
+  "license": "MIT",
+  "scripts": {
+    "start": "node serve.js",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": { "node": ">=20" }
+}
