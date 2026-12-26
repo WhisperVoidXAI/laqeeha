@@ -63,7 +63,7 @@ Measured on the 20 sample photos, with sentences written for this test and the s
 | The same 59 with the translation model alone | 53 |
 | The same 59 with a [multilingual CLIP](https://huggingface.co/sentence-transformers/clip-ViT-B-32-multilingual-v1) instead | 39 |
 
-Of the 40 new sentences, 34 also passed the 0.25 limit, so the page shows the right photo for them. None of 10 descriptions of things that are not in the photos passed it. This is a small test on easy photos, not a benchmark.
+The test ran in Node, not in the page. Of the 40 new sentences, 34 also passed the 0.25 limit below which the page shows nothing. Browsers resize photos slightly differently, so a sentence close to the limit can pass in one and fail in the other: `طابة فطبول` scored 0.253 in the test, and the page found nothing. None of 10 descriptions of things that are not in the photos passed it. This is a small test on easy photos, not a benchmark.
 
 ## Limits
 
