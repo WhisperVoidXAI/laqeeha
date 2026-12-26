@@ -22,6 +22,6 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - name: Check syntax
         run: |
-          for f in app.js worker.js tokenizer.js; do node --input-type=module --check < "$f"; done
+          for f in app.js worker.js tokenizer.js arabic.js; do node --input-type=module --check < "$f"; done
           node --check serve.js
       - run: npm test

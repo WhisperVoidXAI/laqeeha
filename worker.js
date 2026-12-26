@@ -1,6 +1,7 @@
-// Runs CLIP inside the browser. One worker holds the text model, the others hold the vision model.
+// Runs the models inside the browser. Each worker holds one: CLIP's text half, its vision half, or the Arabic translator.
 import * as ort from './vendor/ort.wasm.bundle.min.mjs';
 import { createTokenizer } from './tokenizer.js';
+import { createTranslator } from './arabic.js';
 
 ort.env.wasm.numThreads = 1;
 ort.env.wasm.wasmPaths = { wasm: new URL('./vendor/ort-wasm-simd-threaded.wasm', import.meta.url).href };
@@ -8,6 +9,7 @@ ort.env.wasm.wasmPaths = { wasm: new URL('./vendor/ort-wasm-simd-threaded.wasm',
 const SIZE = 224;
 let session;
 let tokenize;
+let translate;
 
 function normalize(v) {
   let n = 0;
@@ -26,6 +28,13 @@ const jobs = {
     session = await ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ['wasm'] });
     if (tokenizer) tokenize = createTokenizer(JSON.parse(tokenizer));
     return {};
+  },
+  async arabic(files) {
+    translate = await createTranslator(ort, files);
+    return {};
+  },
+  async translate({ text }) {
+    return { text: await translate(text) };
   },
   async text({ text }) {
     const ids = tokenize(text);

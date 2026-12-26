@@ -29,6 +29,40 @@ test('tokenizer never goes over the 77 tokens CLIP accepts', () => {
   assert.equal(ids.at(-1), 1);
 });
 
+const { toStandard, putBack, createUnigram } = await import('data:text/javascript,' + encodeURIComponent(read('arabic.js')));
+const standard = (text) => toStandard(text).text;
+
+test('everyday Arabic becomes standard Arabic', () => {
+  assert.equal(standard('بسة نايمة عالكيبورد'), 'قطة نائمة على لوحة المفاتيح');
+  assert.equal(standard('كلب بركض عالحشيش'), 'كلب يركض على العشب');
+  assert.equal(standard('طيارات ورق بالسما'), 'طائرات ورق في السماء');
+  assert.equal(standard('شَارِعٌ بالليل، والدنيا شتا؟'), 'شارع في الليل والجو مطر');
+});
+
+test('standard Arabic is left as it is', () => {
+  for (const text of ['قطة على المكتب', 'خريطة العالم', 'جدار عالي', 'بيت كبير', 'قهوة عربية', 'والد وابنه', 'الولايات المتحدة']) assert.equal(standard(text), text);
+});
+
+test('names the model mistranslates come back after the translation', () => {
+  const dish = toStandard('صحن حمص');
+  assert.equal(dish.text, 'صحن تفاح');
+  assert.equal(putBack('Apple plate', dish.names), 'hummus plate');
+  const place = toStandard('جمل بوادي رم');
+  assert.equal(putBack('A lion in Paris', place.names), 'A camel in Wadi Rum');
+  assert.equal(putBack('Something else', dish.names), 'Something else hummus');
+  assert.ok(!toStandard('حمص وتفاح').text.startsWith('تفاح'), 'a stand-in never repeats a word of the sentence');
+});
+
+test('the translation tokenizer picks the best split and survives unknown letters', () => {
+  const { encode, decode } = createUnigram({
+    added_tokens: [{ id: 0, content: '</s>' }, { id: 1, content: '<unk>' }],
+    model: { vocab: [['</s>', 0], ['<unk>', 0], ['▁', -5], ['▁قط', -4], ['ة', -2], ['▁قطة', -3], ['▁cat', -1]] },
+  });
+  assert.deepEqual(encode('قطة  قط'), [5, 3, 0]);
+  assert.deepEqual(encode('☂'), [2, 1, 0]);
+  assert.equal(decode([6, 6, 0]), 'cat cat');
+});
+
 test('every local file the page needs is there', () => {
   const html = read('index.html');
   for (const [, name] of html.matchAll(/(?:src|href)="([^":]+)"/g)) assert.ok(existsSync(root + name), name);

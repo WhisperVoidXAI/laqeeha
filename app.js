@@ -7,6 +7,13 @@ const MODELS = {
   text: { url: CLIP + 'text_model_quantized.onnx', size: 64504507, sha: '73baab855d406190da9faa498cfedf65f15cf309f4cc7385b7b032e6d08e5c3a' },
   tokenizer: { url: HF + 'openai/clip-vit-base-patch32/resolve/3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268/tokenizer.json', size: 2224041, sha: 'b556ac8c99757ffb677208af34bc8c6721572114111a6e0aaf5fa69ff0b8d842' },
 };
+// Downloaded only at the first search in Arabic.
+const OPUS = HF + 'Xenova/opus-mt-ar-en/resolve/09c7556866400dcc53562ba8d7035119e7d9a2c1/';
+const ARABIC = {
+  encoder: { url: OPUS + 'onnx/encoder_model_quantized.onnx', size: 51790238, sha: 'd9b0d612acff86cf87634b49bda566d1ef39b312837de549786ea18fecefc708' },
+  decoder: { url: OPUS + 'onnx/decoder_model_merged_quantized.onnx', size: 59094632, sha: 'cdb25ae736afe9d48035b0ea311ab4b25f315810fab7f3c6f6cb0d8d87af35fa' },
+  tokenizer: { url: OPUS + 'tokenizer.json', size: 6734647, sha: '86c78b55d2428e4479e21ce4c27266f7c5e1d52bcabcadff29bfda77f6ad3200' },
+};
 const SETTINGS = {
   cache: 'laqeeha-models-1',
   samples: 20,        // files in samples/
@@ -129,6 +136,22 @@ function loadAI() {
   return ai;
 }
 
+// `onProgress` always belongs to the newest search, so an older one never writes over it.
+let arabic;
+let onProgress = () => {};
+function loadArabic() {
+  arabic ??= (async () => {
+    const total = Object.values(ARABIC).reduce((s, m) => s + m.size, 0);
+    let got = 0;
+    const onBytes = (n) => { got += n; onProgress(Math.round(got / 1e6), Math.round(total / 1e6)); };
+    const [encoder, decoder, tokenizer] = await Promise.all(Object.values(ARABIC).map((m) => download(m, onBytes)));
+    const pool = new Pool(1);
+    await pool.send(pool.workers[0], { job: 'arabic', encoder, decoder, tokenizer: new TextDecoder().decode(tokenizer) });
+    return pool;
+  })().catch((e) => { arabic = null; throw e; });
+  return arabic;
+}
+
 /* ---------- reading photos ---------- */
 
 const progress = { model: 0, mb: 0, read: 0, seen: 0, total: 0 };
@@ -241,7 +264,7 @@ async function begin(sources) {
     body.dataset.state = 'ready';
     place(true);
     drawVector();
-    say(phone ? 'اوصف الصورة بالإنجليزي واضغط على العدسة' : 'اوصف الصورة بالإنجليزي واضغط Enter');
+    say(phone ? 'اوصف الصورة بالعربي أو بالإنجليزي واضغط على العدسة' : 'اوصف الصورة بالعربي أو بالإنجليزي واضغط Enter');
     if (!phone) setTimeout(() => $('query').focus(), 80);
   } catch (e) {
     console.error(e);
@@ -525,8 +548,23 @@ function drawVector(vec) {
 async function search(text) {
   text = text.trim();
   if (!text || body.dataset.state !== 'ready') return;
-  if (/[\u0600-\u06ff]/.test(text)) return say('الموديل بيفهم إنجليزي بس. جرّب: a camel in the desert', true);
   const me = ++query;
+  let meaning = '';                            // the English translation of an Arabic sentence
+  if (/[\u0600-\u06ff]/.test(text)) {
+    say('بفهم جملتك…');
+    onProgress = (mb, all) => { if (me === query) say(mb < all ? `بنزّل فهم العربي، مرة وحدة بس: ${mb} من ${all}MB` : 'بجهّز فهم العربي…'); };
+    let translator;
+    try { translator = await loadArabic(); } catch (e) {
+      console.error(e);
+      if (me === query) say('ما كمّل تنزيل فهم العربي. تأكد من الإنترنت وجرّب مرة ثانية، أو اكتب بالإنجليزي.', true);
+      return;
+    }
+    const answer = await translator.run({ job: 'translate', text }, () => me === query);
+    if (!answer || me !== query) return;
+    if (!/[a-z]/i.test(answer.text)) return say('ما فهمت هالجملة. جرّب توصفها بكلمات ثانية.', true);
+    text = answer.text;
+    meaning = `\u2068${text}\u2069`;            // keeps English in order inside an Arabic line
+  }
   const { words } = await loadAI();
   const answer = await words.run({ job: 'text', text }, () => me === query);
   if (!answer || me !== query) return;
@@ -538,7 +576,7 @@ async function search(text) {
   const sum = weight.reduce((a, b) => a + b, 0);
 
   drawVector(vec);
-  say('هيك الـ AI بيشوف جملتك: 512 رقم');
+  say(meaning ? `فهمتها: ${meaning}` : 'هيك الـ AI بيشوف جملتك: 512 رقم');
   const low = scores[order.at(-1)];
   const r = mapRect();
   const now = performance.now();
@@ -558,7 +596,7 @@ async function search(text) {
   if (best < SETTINGS.minScore) {
     photos.forEach((p) => (p.alpha = 0.92));
     place();
-    return say('ما لقيت بين هالصور إشي بيشبه هالوصف. جرّب كلمات ثانية.', true);
+    return say(meaning ? `ما لقيت إشي بيشبه: ${meaning}` : 'ما لقيت بين هالصور إشي بيشبه هالوصف. جرّب كلمات ثانية.', true);
   }
   found = { order, percent: weight.map((w) => w / sum), scores, text: vec };
   guard(open(order[0]));

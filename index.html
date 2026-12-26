@@ -21,7 +21,7 @@
       <button id="pick" class="main">اختار فولدر الصور</button>
       <button id="demo">جرّب على صور جاهزة</button>
     </div>
-    <p class="note">الصور ما بتطلع من جهازك. أول مرة بينزّل موديل الذكاء الاصطناعي (156MB) وبيضل محفوظ بالمتصفح.</p>
+    <p class="note">الصور ما بتطلع من جهازك. أول مرة بينزّل موديل الذكاء الاصطناعي (156MB) وبيضل محفوظ بالمتصفح. وأول بحث بالعربي بينزّل 118MB كمان.</p>
     <p id="nojs">إذا الأزرار ما بتشتغل، افتح الصفحة من رابطها أو من start.bat، مش من الملف مباشرة.</p>
     <input id="folder" type="file" webkitdirectory multiple hidden>
     <input id="files" type="file" accept="image/*" multiple hidden>
@@ -33,7 +33,7 @@
   </section>
 
   <form id="search" autocomplete="off">
-    <input id="query" dir="ltr" lang="en" type="text" maxlength="200" spellcheck="false" autocapitalize="off" placeholder="a camel in the desert" aria-label="وصف الصورة بالإنجليزي">
+    <input id="query" dir="auto" type="text" maxlength="200" spellcheck="false" autocapitalize="off" placeholder="جمل في الصحراء" aria-label="وصف الصورة بالعربي أو بالإنجليزي">
     <button aria-label="ابحث"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
   </form>
   <canvas id="vector" aria-hidden="true"></canvas>

@@ -109,3 +109,7 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+## OPUS-MT Arabic to English (downloaded at the first Arabic search)
+
+Copyright (c) Language Technology Research Group at the University of Helsinki. Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0

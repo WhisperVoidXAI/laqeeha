@@ -43,6 +43,7 @@ h1 { font-size: calc(150 * var(--u)); font-weight: 700; line-height: 1.15; color
 #search:focus-within { border-color: #b592ff; }
 #query { flex: 1; min-width: 0; padding: 0 calc(34 * var(--u)); border: 0; outline: 0; background: none; color: inherit; font: 700 calc(50 * var(--u)) / 1 Plex, "Segoe UI", sans-serif; letter-spacing: -.01em; caret-color: var(--gold); }
 #query::placeholder { color: #a58fd8; opacity: .55; font-weight: 500; }
+#query:placeholder-shown { direction: rtl; }
 #search button { width: calc(104 * var(--u)); border: 0; background: none; }
 #search svg { width: calc(44 * var(--u)); fill: none; stroke: var(--gold); stroke-width: 2.4; stroke-linecap: round; }
 #vector { left: calc(44 * var(--u)); top: calc(152 * var(--u)); width: calc(100% - 88 * var(--u)); height: calc(46 * var(--u)); }
@@ -90,6 +91,7 @@ body:not([data-state=start]) #start { opacity: 0; visibility: hidden; }
   #search button { width: calc(76 * var(--u)); } #search svg { width: calc(36 * var(--u)); }
   #vector { top: calc(112 * var(--u)); width: calc(100% - 48 * var(--u)); height: calc(36 * var(--u)); }
   #hint { top: calc(152 * var(--u)); padding: 0 calc(24 * var(--u)); }
+  #hint.alert { font-size: calc(22 * var(--u)); line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   #result { width: auto; top: calc(206 * var(--u)); }
   #map { top: calc(206 * var(--u)); bottom: calc(84 * var(--u)); }
   #again { top: auto; bottom: calc(22 * var(--u)); font-size: calc(22 * var(--u)); }

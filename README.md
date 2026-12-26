@@ -4,7 +4,7 @@
 
 # لاقيها · Laqeeha
 
-**Find a photo by describing it.** Type `a camel in the desert` and the page finds the photo that looks like it, even if its name is `f0041398.jpg`.
+**Find a photo by describing it.** Type `جمل في الصحراء` or `a camel in the desert` and the page finds the photo that looks like it, even if its name is `f0041398.jpg`.
 
 [![CI](https://github.com/WhisperVoidXAI/laqeeha/actions/workflows/ci.yml/badge.svg)](https://github.com/WhisperVoidXAI/laqeeha/actions/workflows/ci.yml)
 ![JavaScript](https://img.shields.io/badge/JavaScript-no%20framework%2C%20no%20build-F7DF1E?logo=javascript&logoColor=black)
@@ -31,7 +31,7 @@ Everything runs inside your browser, with no server and no API key. **The photos
 
 1. افتح [الصفحة](https://whispervoidxai.github.io/laqeeha/) واضغط **اختار فولدر الصور**، أو جرّب على الصور الجاهزة.
 2. أول مرة بينزّل موديل الذكاء الاصطناعي (156MB) وبيضل محفوظ بالمتصفح.
-3. اوصف الصورة بالإنجليزي واضغط Enter.
+3. اوصف الصورة بالعربي (فصحى أو عامية) أو بالإنجليزي واضغط Enter. أول بحث بالعربي بينزّل 118MB زيادة، مرة وحدة بس.
 
 للتشغيل على جهازك: نزّل [Node.js](https://nodejs.org) واضغط دبل كليك على `start.bat`. ما في إشي ثاني لازم تنزّله.
 
@@ -44,9 +44,30 @@ Everything runs inside your browser, with no server and no API key. **The photos
 5. **The glow** shows which parts of the photo matter. The page scores the photo again with only one square visible, then with one square hidden, and lights up the squares that change the score. It is measured from the model, so it can land on the grass rather than the ball.
 6. **The map** places photos with similar numbers near each other (PCA, then spacing). Lines join each photo to its two nearest neighbours.
 
+## Searching in Arabic
+
+<img src="docs/screenshots/arabic.jpg" width="700" alt="Searching in everyday Arabic for a cat sleeping on the keyboard, with the English translation under the search box">
+
+CLIP knows only English, so an Arabic sentence is translated first, also inside the browser. The page shows the translation it used, so a wrong result is easy to understand.
+
+1. **Everyday words become standard ones.** `بسة نايمة عالكيبورد` turns into `قطة نائمة على لوحة المفاتيح`. The word list is at the top of `arabic.js` and covers common Jordanian and Levantine words.
+2. **[OPUS-MT](https://huggingface.co/Helsinki-NLP/opus-mt-ar-en) translates it** to `A sleeping cat on the keyboard`. The model is 118 MB and is downloaded only at the first Arabic search.
+3. **Names it gets wrong are protected.** It reads `حمص` as the city of Homs, so a word it knows takes the place of the name and `hummus` goes back in afterwards.
+
+Measured on the 20 sample photos, with sentences written for this test and the same model files the page uses:
+
+| | Right photo first |
+| --- | --- |
+| 40 new sentences, written after the word list was finished | 37 |
+| 59 sentences used while building it | 58 |
+| The same 59 with the translation model alone | 53 |
+| The same 59 with a [multilingual CLIP](https://huggingface.co/sentence-transformers/clip-ViT-B-32-multilingual-v1) instead | 39 |
+
+Of the 40 new sentences, 34 also passed the 0.25 limit, so the page shows the right photo for them. None of 10 descriptions of things that are not in the photos passed it. This is a small test on easy photos, not a benchmark.
+
 ## Limits
 
-- Descriptions work in English only.
+- Descriptions work in Arabic and English. Unusual everyday words can be mistranslated; the page shows how it understood the sentence.
 - CLIP makes mistakes, mostly with place names, counting and text inside photos. Do not use it to identify people.
 - JPG, PNG, WebP, GIF, BMP and AVIF. HEIC works only if your browser can open it. Up to 1000 photos at a time.
 - Exact copies, broken files and thumbnails under 320px are skipped.
@@ -67,7 +88,7 @@ Then open http://localhost:8787. Opening `index.html` directly does not work, be
 npm test
 ```
 
-There is nothing to install. The tests cover the tokenizer, the files the page needs, the hash of the ONNX Runtime binary, and the local server, including attempts to read files outside its folder. They do not run the model.
+There is nothing to install. The tests cover the tokenizer, the Arabic word rules, the files the page needs, the hash of the ONNX Runtime binary, and the local server, including attempts to read files outside its folder. They do not run the model.
 
 In a manual check, one plain description for each of the 20 sample photos found the right photo every time, and `a submarine under water` correctly found nothing. That is a quick check on easy photos, not a benchmark.
 
@@ -79,6 +100,7 @@ In a manual check, one plain description for each of the 20 sample photos found 
 | `app.js` | Reading photos, search, map, glow |
 | `worker.js` | Runs CLIP with ONNX Runtime Web |
 | `tokenizer.js` | CLIP's tokenizer |
+| `arabic.js` | Everyday Arabic to standard Arabic, then to English |
 | `serve.js`, `start.bat` | Local server |
 | `vendor/` | ONNX Runtime Web 1.31.1 |
 | `samples/` | 20 sample photos |
@@ -89,6 +111,7 @@ The settings, such as the 0.25 limit, are at the top of `app.js`. The model file
 ## Credits
 
 - CLIP by OpenAI, MIT licence. ONNX files by [Xenova](https://huggingface.co/Xenova/clip-vit-base-patch32).
+- OPUS-MT Arabic to English by the Language Technology Research Group at the University of Helsinki, Apache 2.0 licence. ONNX files by [Xenova](https://huggingface.co/Xenova/opus-mt-ar-en).
 - [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) by Microsoft, MIT licence.
 - [IBM Plex Sans Arabic](https://github.com/IBM/plex), SIL Open Font License 1.1.
 - Sample photos from Wikimedia Commons, CC0 or public domain:
